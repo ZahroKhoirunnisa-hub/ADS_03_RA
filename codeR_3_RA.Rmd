@@ -1,0 +1,361 @@
+---
+title: "barChart"
+author: "Zahro/125450041"
+date: "2026-11-28"
+output: html_document
+---
+
+```{r}
+library(readr)
+data_bersih <- read_csv("C:/Users/Lenovo/Downloads/data_bersih.csv")
+View(data_bersih)
+#data yang sudah diimpor
+head(data_bersih)
+
+#jumlah seluruh responden
+nrow(data_bersih)
+```
+
+```{r}
+#jumlah kategori pendapatan orang tua
+jumlah_pendapatan <- table(data_bersih$Pendapatan_Grup)
+print(jumlah_pendapatan)
+
+#jumlah kategori uang saku
+jumlah_uangsaku <- table(data_bersih$UangSaku_Grup)
+print(jumlah_uangsaku)
+
+#tabel silang
+tabel_silang <- table(
+  data_bersih$Pendapatan_Grup,
+  data_bersih$UangSaku_Grup
+)
+
+print(tabel_silang)
+
+#total baris dan kolom
+addmargins(tabel_silang)
+
+#persentase
+persentase <- prop.table(tabel_silang) * 100
+print(round(persentase, 2))
+```
+
+```{r}
+# 1. Menggunakan Base R
+barplot(
+  data$kolom_nilai,
+  names.arg = data$kolom_kategori,
+  main = "Grafik Batang dari CSV",
+  xlab = "Kategori",
+  ylab = "Nilai",
+  col = "coral"
+)
+
+# 2. Menggunakan ggplot2
+library(ggplot2)
+ggplot(data_bersih, aes(x = kolom_kategori, y = kolom_nilai)) +
+  geom_col(fill = "darkgreen") +
+  labs(title = "Grafik Batang dari CSV", x = "Kategori", y = "Nilai") +
+  theme_minimal()
+```
+
+```{r}
+library(readr)
+data_bersih <- read_csv("C:/Users/Lenovo/Downloads/data_bersih.csv")
+View(data_bersih)
+
+# 2. Urutkan kategori pendapatan secara manual
+urutan_pendapatan <- c("< 1jt", "1jt - 3jt", "3 jt - 5jt", "5 jt - 7 jt", "7 jt - 9 jt", "> 9jt")
+data_bersih$Pendapatan_Ortu <- factor(data_bersih$Pendapatan_Ortu, levels = urutan_pendapatan)
+
+# 3. Hitung frekuensi dan buat diagram batang
+frekuensi <- table(data_bersih$Pendapatan_Ortu)
+
+barplot(
+  frekuensi,
+  main = "Distribusi Pendapatan Orang Tua",
+  xlab = "Rentang Pendapatan",
+  ylab = "Jumlah",
+  col = "maroon",
+  las = 1, # Memutar label sumbu X agar tidak bertumpuk
+  ylim = c(0, max(frekuensi) + 25)
+)
+
+```
+
+```{r}
+# 1. Instal dan panggil library yang dibutuhkan
+# install.packages("ggplot2") # Hapus tanda pagar jika belum terinstal
+library(ggplot2)
+library(readr)
+data_bersih <- read_csv("C:/Users/Lenovo/Downloads/data_bersih.csv")
+View(data_bersih)
+
+# 3. Mengatur urutan kategori agar tidak berurutan secara alfabetis (Rendah -> Sedang -> Tinggi)
+data_bersih$Pendapatan_Grup <- factor(data_bersih$Pendapatan_Grup, levels = c("Rendah", "Sedang", "Tinggi"))
+data_bersih$UangSaku_Grup <- factor(data_bersih$UangSaku_Grup, levels = c("Rendah", "Sedang", "Tinggi"))
+
+# 4. Membuat Diagram Batang Berkelompok (Grouped Bar Chart)
+ggplot(data_bersih, aes(x = Pendapatan_Grup, fill = UangSaku_Grup)) +
+  geom_bar(position = "dodge") +
+  geom_text(stat = "count", aes(label = after_stat(count)), 
+            position = position_dodge(width = 0.9), vjust = -0.5, size = 3.5) +
+  labs(
+    title = "Distribusi Uang Saku Berdasarkan Pendapatan Orang Tua",
+    x = "Kategori Pendapatan Orang Tua",
+    y = "Jumlah Responden",
+    fill = "Kategori Uang Saku"
+  ) +
+  scale_fill_brewer(palette = "Set2") +
+  theme_minimal()
+
+```
+
+```{r}
+# 1. Panggil library yang dibutuhkan
+library(ggplot2)
+library(readr)
+library(dplyr)
+library(scales)
+
+# 2. Baca data
+data_bersih <- read_csv("C:/Users/Lenovo/Downloads/data_bersih.csv")
+
+# 3. Atur urutan semua kategori dari terendah ke tertinggi
+data_bersih <- data_bersih %>%
+  mutate(
+    Pendapatan_Ortu = factor(Pendapatan_Ortu, levels = c("< 1jt", "1jt - 3jt", "3 jt - 5jt", "5 jt - 7 jt", "7 jt - 9 jt", "> 9jt")),
+    Uang_Saku = factor(Uang_Saku, levels = c("500k s.d 1 jt", "1 jt s.d 1,5 jt", "1,5 jt s.d 2 jt", "> 2 jt")),
+    Pendapatan_Grup = factor(Pendapatan_Grup, levels = c("Rendah", "Sedang", "Tinggi")),
+    UangSaku_Grup = factor(UangSaku_Grup, levels = c("Rendah", "Sedang", "Tinggi"))
+  )
+
+# ==============================================================================
+# GRAFIK 1: Rincian Pendapatan Orang Tua
+# ==============================================================================
+p1 <- ggplot(data_bersih, aes(x = Pendapatan_Ortu)) +
+  geom_bar(fill = "maroon", width = 0.6) +
+  geom_text(stat = "count", aes(label = after_stat(count)), vjust = -0.5, size = 4) +
+  labs(
+    title = "Distribusi Rincian Pendapatan Orang Tua",
+    x = "Rentang Pendapatan Orang Tua",
+    y = "Jumlah Responden"
+  ) +
+  ylim(0, max(table(data_bersih$Pendapatan_Ortu)) + 25) +
+  theme_minimal(base_size = 12) +
+  theme(axis.text.x = element_text(angle = 20, hjust = 1))
+
+print(p1) # Menampilkan grafik 1 di RStudio
+ggsave("1_pendapatan_ortu.png", plot = p1, width = 8, height = 5, dpi = 300)
+
+
+# ==============================================================================
+# GRAFIK 2: Rincian Uang Saku
+# ==============================================================================
+p2 <- ggplot(data_bersih, aes(x = Uang_Saku)) +
+  geom_bar(fill = "darkblue", width = 0.6) +
+  geom_text(stat = "count", aes(label = after_stat(count)), vjust = -0.5, size = 4) +
+  labs(
+    title = "Distribusi Rincian Uang Saku",
+    x = "Rentang Uang Saku",
+    y = "Jumlah Responden"
+  ) +
+  ylim(0, max(table(data_bersih$Uang_Saku)) + 45) +
+  theme_minimal(base_size = 12)
+
+print(p2) # Menampilkan grafik 2 di RStudio
+ggsave("2_uang_saku.png", plot = p2, width = 8, height = 5, dpi = 300)
+
+
+# ==============================================================================
+# GRAFIK 3: Perbandingan Grup (Jumlah Responden)
+# ==============================================================================
+p3 <- ggplot(data_bersih, aes(x = Pendapatan_Grup, fill = UangSaku_Grup)) +
+  geom_bar(position = "dodge") +
+  geom_text(stat = "count", aes(label = after_stat(count)), 
+            position = position_dodge(width = 0.9), vjust = -0.5, size = 3.8) +
+  labs(
+    title = "Distribusi Uang Saku Berdasarkan Grup Pendapatan (Jumlah)",
+    x = "Kategori Pendapatan Orang Tua",
+    y = "Jumlah Responden",
+    fill = "Kategori Uang Saku"
+  ) +
+  scale_fill_brewer(palette = "Set2") +
+  ylim(0, 260) +
+  theme_minimal(base_size = 12)
+
+print(p3) # Menampilkan grafik 3 di RStudio
+ggsave("3_perbandingan_jumlah.png", plot = p3, width = 8, height = 5, dpi = 300)
+
+
+# ==============================================================================
+# GRAFIK 4: Proporsi Persentase (100% Stacked Bar Chart)
+# ==============================================================================
+p4 <- ggplot(data_bersih, aes(x = Pendapatan_Grup, fill = UangSaku_Grup)) +
+  geom_bar(position = "fill", width = 0.6) +
+  geom_text(
+    aes(label = scales::percent(after_stat(count / tapply(count, x, sum)[x]), accuracy = 1)),
+    stat = "count", position = position_fill(vjust = 0.5), size = 4, color = "white", fontface = "bold"
+  ) +
+  scale_y_continuous(labels = percent) +
+  labs(
+    title = "Proporsi Uang Saku Berdasarkan Grup Pendapatan (%)",
+    x = "Kategori Pendapatan Orang Tua",
+    y = "Persentase Responden",
+    fill = "Kategori Uang Saku"
+  ) +
+  scale_fill_brewer(palette = "Set2") +
+  theme_minimal(base_size = 12)
+
+print(p4) # Menampilkan grafik 4 di RStudio
+ggsave("4_proporsi_persentase.png", plot = p4, width = 8, height = 5, dpi = 300)
+
+```
+
+```{r}
+# 1. Panggil library yang dibutuhkan
+library(ggplot2)
+library(readr)
+library(dplyr)
+library(scales)
+
+# 2. Baca data
+data_bersih <- read_csv("C:/Users/Lenovo/Downloads/data_bersih.csv")
+
+# 3. Atur urutan faktor dari terendah ke tertinggi
+data_bersih <- data_bersih %>%
+  mutate(
+    Pendapatan_Ortu = factor(Pendapatan_Ortu, levels = c("< 1jt", "1jt - 3jt", "3 jt - 5jt", "5 jt - 7 jt", "7 jt - 9 jt", "> 9jt")),
+    Uang_Saku = factor(Uang_Saku, levels = c("500k s.d 1 jt", "1 jt s.d 1,5 jt", "1,5 jt s.d 2 jt", "> 2 jt")),
+    Pendapatan_Grup = factor(Pendapatan_Grup, levels = c("Rendah", "Sedang", "Tinggi")),
+    UangSaku_Grup = factor(UangSaku_Grup, levels = c("Rendah", "Sedang", "Tinggi"))
+  )
+
+# ==============================================================================
+# A. DIAGRAM GARIS (LINE CHART)
+# ==============================================================================
+
+# 1. Line Chart Tren Rincian Pendapatan Orang Tua
+df_line1 <- data_bersih %>% count(Pendapatan_Ortu)
+
+l1 <- ggplot(df_line1, aes(x = Pendapatan_Ortu, y = n, group = 1)) +
+  geom_line(color = "red", linewidth = 1.2) +
+  geom_point(color = "maroon", size = 3.5) +
+  geom_text(aes(label = n), vjust = -1, size = 4) +
+  labs(title = "Tren Distribusi Pendapatan Orang Tua", x = "Rentang Pendapatan", y = "Jumlah Responden") +
+  ylim(0, max(df_line1$n) + 30) +
+  theme_minimal(base_size = 12) +
+  theme(axis.text.x = element_text(angle = 20, hjust = 1))
+
+print(l1)
+ggsave("line_1_pendapatan.png", plot = l1, width = 8, height = 5, dpi = 300)
+
+# 2. Line Chart Perbandingan Grup Pendapatan vs Uang Saku
+df_line2 <- data_bersih %>% count(Pendapatan_Grup, UangSaku_Grup)
+
+l2 <- ggplot(df_line2, aes(x = Pendapatan_Grup, y = n, color = UangSaku_Grup, group = UangSaku_Grup)) +
+  geom_line(linewidth = 1.2) +
+  geom_point(size = 3.5) +
+  geom_text(aes(label = n), vjust = -0.8, size = 3.8, show.legend = FALSE) +
+  labs(
+    title = "Tren Uang Saku Berdasarkan Grup Pendapatan Orang Tua",
+    x = "Kategori Pendapatan Orang Tua",
+    y = "Jumlah Responden",
+    color = "Kategori Uang Saku"
+  ) +
+  scale_color_brewer(palette = "Set1") +
+  ylim(0, max(df_line2$n) + 30) +
+  theme_minimal(base_size = 12)
+
+print(l2)
+ggsave("line_2_perbandingan_grup.png", plot = l2, width = 8, height = 5, dpi = 300)
+
+
+# ==============================================================================
+# B. DIAGRAM LINGKARAN (PIE CHART)
+# ==============================================================================
+
+# 3. Pie Chart Grup Pendapatan Orang Tua
+df_pie1 <- data_bersih %>%
+  count(Pendapatan_Grup) %>%
+  mutate(persen = n / sum(n),
+         label = paste0(Pendapatan_Grup, "\n", n, " (", percent(persen, accuracy = 0.1), ")"))
+
+pie1 <- ggplot(df_pie1, aes(x = "", y = n, fill = Pendapatan_Grup)) +
+  geom_col(width = 1, color = "white") +
+  coord_polar(theta = "y") +
+  geom_text(aes(label = label), position = position_stack(vjust = 0.5), color = "black", fontface = "bold", size = 4) +
+  labs(title = "Proporsi Grup Pendapatan Orang Tua", fill = "Kategori") +
+  scale_fill_brewer(palette = "Blues") +
+  theme_void(base_size = 12)
+
+print(pie1)
+ggsave("pie_1_pendapatan_grup.png", plot = pie1, width = 7, height = 6, dpi = 300)
+
+# 4. Pie Chart Grup Uang Saku
+df_pie2 <- data_bersih %>%
+  count(UangSaku_Grup) %>%
+  mutate(persen = n / sum(n),
+         label = paste0(UangSaku_Grup, "\n", n, " (", percent(persen, accuracy = 0.1), ")"))
+
+pie2 <- ggplot(df_pie2, aes(x = "", y = n, fill = UangSaku_Grup)) +
+  geom_col(width = 1, color = "white") +
+  coord_polar(theta = "y") +
+  geom_text(aes(label = label), position = position_stack(vjust = 0.5), color = "black", fontface = "bold", size = 4) +
+  labs(title = "Proporsi Grup Uang Saku Mahasiswa", fill = "Kategori") +
+  scale_fill_brewer(palette = "Green", "Blue", "Yellow") +
+  theme_void(base_size = 12)
+
+print(pie2)
+ggsave("pie_2_uangsaku_grup.png", plot = pie2, width = 7, height = 6, dpi = 300)
+
+```
+
+```{r}
+# Membaca file CSV 
+df <- read.csv("data_bersih.csv", stringsAsFactors = FALSE)
+
+# Melihat struktur data
+str(df)
+head(df)
+
+# Mengubah variabel menjadi faktor terurut (Rendah < Sedang < Tinggi)
+urutan <- c("Rendah", "Sedang", "Tinggi")
+df$Pendapatan_Grup <- factor(df$Pendapatan_Grup, levels = urutan)
+df$UangSaku_Grup   <- factor(df$UangSaku_Grup, levels = urutan)
+
+# Membuat tabel kontingensi (Frekuensi Observasi)
+tabel_kontingensi <- table(
+  Pendapatan = df$Pendapatan_Grup,
+  Uang_Saku  = df$UangSaku_Grup
+)
+print("=== TABEL KONTINGENSI (OBSERVASI) ===")
+print(addmargins(tabel_kontingensi))
+
+# Melakukan Uji Chi-Square Independensi
+hasil_chi <- chisq.test(tabel_kontingensi)
+
+# Menampilkan Frekuensi Harapan (Expected Count) untuk cek asumsi
+print("=== FREKUENSI HARAPAN (EXPECTED COUNT) ===")
+print(round(hasil_chi$expected, 2))
+
+# Cek apakah ada expected count < 5
+sel_kurang_5 <- sum(hasil_chi$expected < 5)
+cat("\nJumlah sel dengan expected count < 5:", sel_kurang_5, "\n")
+
+# Menampilkan hasil Uji Chi-Square
+print("=== HASIL UJI CHI-SQUARE ===")
+print(hasil_chi)
+
+# Pengambilan Keputusan (Taraf signifikansi alpha = 0.05)
+alpha <- 0.05
+cat("\n=== KESIMPULAN ===\n")
+if (hasil_chi$p.value < alpha) {
+  cat("p-value =", hasil_chi$p.value, "< 0.05 -> Tolak H0.\n")
+  cat("Kesimpulan: Terdapat hubungan yang signifikan antara Pendapatan Orang Tua dan Uang Saku.\n")
+} else {
+  cat("p-value =", hasil_chi$p.value, ">= 0.05 -> Gagal Tolak H0.\n")
+  cat("Kesimpulan: Tidak terdapat hubungan yang signifikan antara Pendapatan Orang Tua dan Uang Saku.\n")
+}
+```
