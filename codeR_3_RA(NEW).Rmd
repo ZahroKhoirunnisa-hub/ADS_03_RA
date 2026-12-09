@@ -1,0 +1,274 @@
+---
+title: "barChart"
+author: "Zahro/125450041"
+date: "2026-11-28"
+output: html_document
+---
+
+```{r}
+library(readr)
+data_bersih <- read_csv("C:/Users/Lenovo/Downloads/data_bersih.csv")
+View(data_bersih)
+#data yang sudah diimpor
+head(data_bersih)
+
+#jumlah seluruh responden
+nrow(data_bersih)
+```
+
+```{r}
+#jumlah kategori pendapatan orang tua
+jumlah_pendapatan <- table(data_bersih$Pendapatan_Grup)
+print(jumlah_pendapatan)
+
+#jumlah kategori uang saku
+jumlah_uangsaku <- table(data_bersih$UangSaku_Grup)
+print(jumlah_uangsaku)
+
+#tabel silang
+tabel_silang <- table(
+  data_bersih$Pendapatan_Grup,
+  data_bersih$UangSaku_Grup
+)
+
+print(tabel_silang)
+
+#total baris dan kolom
+addmargins(tabel_silang)
+
+#persentase
+persentase <- prop.table(tabel_silang) * 100
+print(round(persentase, 2))
+```
+
+```{r}
+library(ggplot2)
+
+# Data jumlah mahasiswa berdasarkan rentang gaji
+data_gaji <- data.frame(
+  Gaji = factor(
+    c("< Rp3 jt", "Rp3–5 jt", "> Rp5 jt"),
+    levels = c("> Rp5 jt", "Rp3–5 jt", "< Rp3 jt")
+  ),
+  Jumlah = c(265, 120, 113),
+  Kategori = c("Rendah", "Sedang", "Tinggi")
+)
+
+# Membuat grafik
+ggplot(data_gaji, aes(x = Gaji, y = Jumlah, fill = Kategori)) +
+  geom_col(width = 0.65) +
+  geom_text(
+    aes(label = Jumlah),
+    hjust = -0.3,
+    size = 4,
+    color = "#24344D"
+  ) +
+  coord_flip() +
+  scale_fill_manual(
+    values = c(
+      "Rendah" = "#F29AB2",
+      "Sedang" = "#B99AD8",
+      "Tinggi" = "#65B9D8"
+    )
+  ) +
+  scale_y_continuous(
+    limits = c(0, 320),
+    breaks = seq(0, 300, 50),
+    expand = expansion(mult = c(0, 0.02))
+  ) +
+  labs(
+    title = "Jumlah Mahasiswa per Rentang Pendapatan Orang Tua",
+    x = NULL,
+    y = NULL,
+    fill = NULL
+  ) +
+  theme_minimal() +
+  theme(
+    plot.title = element_text(
+      hjust = 0.5,
+      face = "bold",
+      size = 14,
+      color = "#24344D"
+    ),
+    axis.text = element_text(
+      color = "#24344D",
+      size = 11
+    ),
+    axis.title = element_blank(),
+    legend.position = "bottom",
+    legend.text = element_text(size = 11),
+    panel.grid.major.y = element_blank(),
+    panel.grid.minor = element_blank()
+  )
+
+
+# Data uang saku mahasiswa
+data_uang <- data.frame(
+  Uang_Saku = factor(
+    c("500 rb–1 jt", "1–1,5 jt", "> 1,5 jt"),
+    levels = c("> 1,5 jt", "1–1,5 jt", "500 rb–1 jt")
+  ),
+  Jumlah = c(344, 100, 54),
+  Kategori = c("Rendah", "Sedang", "Tinggi")
+)
+
+# Membuat grafik
+ggplot(data_uang, aes(x = Uang_Saku, y = Jumlah, fill = Kategori)) +
+  geom_col(width = 0.65) +
+  geom_text(
+    aes(label = Jumlah),
+    hjust = -0.3,
+    size = 4,
+    color = "#24344D"
+  ) +
+  coord_flip() +
+  scale_fill_manual(
+    values = c(
+      "Rendah" = "#F29AB2",
+      "Sedang" = "#B99AD8",
+      "Tinggi" = "#65B9D8"
+    )
+  ) +
+  scale_y_continuous(
+    limits = c(0, 400),
+    breaks = seq(0, 400, 50),
+    expand = expansion(mult = c(0, 0.02))
+  ) +
+  labs(
+    title = "Jumlah Mahasiswa per Rentang Uang Saku",
+    x = NULL,
+    y = NULL,
+    fill = NULL
+  ) +
+  theme_minimal() +
+  theme(
+    plot.title = element_text(
+      hjust = 0.5,
+      face = "bold",
+      size = 14,
+      color = "#24344D"
+    ),
+    axis.text = element_text(
+      color = "#24344D",
+      size = 11
+    ),
+    axis.title = element_blank(),
+    legend.position = "bottom",
+    legend.text = element_text(size = 11),
+    panel.grid.major.y = element_blank(),
+    panel.grid.minor = element_blank(),
+    panel.background = element_rect(fill = "white", color = NA),
+    plot.background = element_rect(fill = "white", color = NA)
+  )
+
+
+```
+
+```{r}
+library(ggplot2)
+library(readr)
+data_bersih <- read_csv("C:/Users/Lenovo/Downloads/data_bersih.csv")
+View(data_bersih)
+
+# 3. Mengatur urutan kategori agar tidak berurutan secara alfabetis (Rendah -> Sedang -> Tinggi)
+data_bersih$Pendapatan_Grup <- factor(data_bersih$Pendapatan_Grup, levels = c("Rendah", "Sedang", "Tinggi"))
+data_bersih$UangSaku_Grup <- factor(data_bersih$UangSaku_Grup, levels = c("Rendah", "Sedang", "Tinggi"))
+
+# 4. Membuat Diagram Batang Berkelompok (Grouped Bar Chart)
+ggplot(data_bersih, aes(x = Pendapatan_Grup, fill = UangSaku_Grup)) +
+  geom_bar(position = "dodge") +
+  geom_text(stat = "count", aes(label = after_stat(count)), 
+            position = position_dodge(width = 0.9), vjust = -0.5, size = 3.5) +
+  labs(
+    title = "Distribusi Uang Saku Berdasarkan Pendapatan Orang Tua",
+    x = "Kategori Pendapatan Orang Tua",
+    y = "Jumlah Mahasiswa",
+    fill = "Kategori Uang Saku"
+  ) +
+  scale_fill_brewer(palette = "Set2") +
+  theme_minimal()
+
+```
+
+```{r}
+# 1. Panggil library yang dibutuhkan
+library(ggplot2)
+library(readr)
+library(dplyr)
+library(scales)
+
+# 2. Baca data
+data_bersih <- read_csv("C:/Users/Lenovo/Downloads/data_bersih.csv")
+
+
+
+# GRAFIK Perbandingan Grup (Jumlah Responden)
+
+p3 <- ggplot(data_bersih, aes(x = Pendapatan_Grup, fill = UangSaku_Grup)) +
+  geom_bar(position = "dodge") +
+  geom_text(stat = "count", aes(label = after_stat(count)), 
+            position = position_dodge(width = 0.9), vjust = -0.5, size = 3.8) +
+  labs(
+    title = "Distribusi Uang Saku Berdasarkan Grup Pendapatan (Jumlah)",
+    x = "Kategori Pendapatan Orang Tua",
+    y = "Jumlah Responden",
+    fill = "Kategori Uang Saku"
+  ) +
+  scale_fill_brewer(palette = "Set2") +
+  ylim(0, 260) +
+  theme_minimal(base_size = 12)
+
+print(p3) # Menampilkan grafik 3 di RStudio
+ggsave("3_perbandingan_jumlah.png", plot = p3, width = 8, height = 5, dpi = 300)
+
+
+
+```
+
+```{r}
+# Membaca file CSV 
+df <- read.csv("data_bersih.csv", stringsAsFactors = FALSE)
+
+# Melihat struktur data
+str(df)
+head(df)
+
+# Mengubah variabel menjadi faktor terurut (Rendah < Sedang < Tinggi)
+urutan <- c("Rendah", "Sedang", "Tinggi")
+df$Pendapatan_Grup <- factor(df$Pendapatan_Grup, levels = urutan)
+df$UangSaku_Grup   <- factor(df$UangSaku_Grup, levels = urutan)
+
+# Membuat tabel kontingensi (Frekuensi Observasi)
+tabel_kontingensi <- table(
+  Pendapatan = df$Pendapatan_Grup,
+  Uang_Saku  = df$UangSaku_Grup
+)
+print("=== TABEL KONTINGENSI (OBSERVASI) ===")
+print(addmargins(tabel_kontingensi))
+
+# Melakukan Uji Chi-Square Independensi
+hasil_chi <- chisq.test(tabel_kontingensi)
+
+# Menampilkan Frekuensi Harapan (Expected Count) untuk cek asumsi
+print("=== FREKUENSI HARAPAN (EXPECTED COUNT) ===")
+print(round(hasil_chi$expected, 2))
+
+# Cek apakah ada expected count < 5
+sel_kurang_5 <- sum(hasil_chi$expected < 5)
+cat("\nJumlah sel dengan expected count < 5:", sel_kurang_5, "\n")
+
+# Menampilkan hasil Uji Chi-Square
+print("=== HASIL UJI CHI-SQUARE ===")
+print(hasil_chi)
+
+# Pengambilan Keputusan (Taraf signifikansi alpha = 0.05)
+alpha <- 0.05
+cat("\n=== KESIMPULAN ===\n")
+if (hasil_chi$p.value < alpha) {
+  cat("p-value =", hasil_chi$p.value, "< 0.05 -> Tolak H0.\n")
+  cat("Kesimpulan: Terdapat hubungan yang signifikan antara Pendapatan Orang Tua dan Uang Saku.\n")
+} else {
+  cat("p-value =", hasil_chi$p.value, ">= 0.05 -> Gagal Tolak H0.\n")
+  cat("Kesimpulan: Tidak terdapat hubungan yang signifikan antara Pendapatan Orang Tua dan Uang Saku.\n")
+}
+```
